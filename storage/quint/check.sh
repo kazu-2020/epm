@@ -63,7 +63,7 @@ report() {
 missed() {
   local witness
   for witness in "${@:2}"; do
-    grep -q "^$witness was witnessed in [1-9]" <<<"$1" || echo "$witness"
+    grep -q "^$witness was observed in [1-9]" <<<"$1" || echo "$witness"
   done | paste -sd, -
 }
 
