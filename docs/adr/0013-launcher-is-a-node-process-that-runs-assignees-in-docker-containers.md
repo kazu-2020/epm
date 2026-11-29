@@ -10,7 +10,7 @@ Assignee を App server の子プロセスにすると、App server の更新の
 
 [ADR 0012](0012-placement-table-issues-epochs-and-a-process-serves-one-epoch.md) は、[配置表](../../GLOSSARY.md)(PostgreSQL のワークスペースごとの1行)が[エポック](../../GLOSSARY.md)を発行し、1個の [Assignee](../../GLOSSARY.md) のプロセスは1個のエポックだけを処理する、と決定した。App server はエポックを発行してから、[ノード](../../GLOSSARY.md)の[ランチャー](../../GLOSSARY.md)に Assignee の起動を依頼し、準備の確認の後にアドレスを配置表に記録する。ランチャーは PostgreSQL と S3 のどちらにも接続しない。PostgreSQL の認証情報を App server だけに配布するためである。
 
-ADR 0012 の最初の実装では、ランチャーは App server 内にあり、Assignee を子プロセスとして起動した。この構成では、App server の再起動で全 Assignee が停止する。記録の前に App server が終了した場合の残存(配置表に記録されないまま稼働を続ける Assignee)も、この全停止で回収していた。issue #196 の目的は、人の手作業による Assignee の起動を、App server の指示による起動に置き換えることである。
+ADR 0012 の最初の計画では、ランチャーは App server 内にあり、Assignee を子プロセスとして起動する予定だった。この構成では、App server の再起動で全 Assignee が停止する。記録の前に App server が終了した場合の残存(配置表に記録されないまま稼働を続ける Assignee)も、この全停止で回収する予定だった。issue #196 の目的は、人の手作業による Assignee の起動を、App server の指示による起動に置き換えることである。
 
 ## Decision
 
@@ -30,7 +30,7 @@ ADR 0012 の最初の実装では、ランチャーは App server 内にあり�
 <details>
 <summary>App server 内で子プロセスを起動する: App server の更新で全 Assignee が停止し、コンテナへの移行で実装が廃棄になる</summary>
 
-ADR 0012 の最初の実装である。App server の再起動による全停止で、記録前の残存を回収できる。しかし App server の更新のたびに全ワークスペースが停止からの起動になる。親の終了の通知(`PR_SET_PDEATHSIG`)とゾンビの回収の実装も必要で、コンテナへの移行でこれらは全部廃棄になる。
+ADR 0012 の最初の計画である。App server の再起動による全停止で、記録前の残存を回収できる。しかし App server の更新のたびに全ワークスペースが停止からの起動になる。親の終了の通知(`PR_SET_PDEATHSIG`)とゾンビの回収の実装も必要で、コンテナへの移行でこれらは全部廃棄になる。
 
 </details>
 
